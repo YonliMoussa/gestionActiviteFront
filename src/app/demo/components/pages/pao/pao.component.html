@@ -1,0 +1,445 @@
+<div class="grid">
+    <div class="col-12">
+        <div class="card px-6 py-6">
+            <p-toast></p-toast>
+            <p-toolbar styleClass="mb-4">
+                <ng-template pTemplate="left">
+                    <div class="my-2">
+                        <button
+                            pButton
+                            pRipple
+                            label="New"
+                            icon="pi pi-plus"
+                            class="p-button-success mr-2"
+                            (click)="openNew()"
+                        ></button>
+                        <button
+                            pButton
+                            pRipple
+                            label="Import"
+                            icon="pi pi-plus"
+                            class="p-button-secondary mr-2"
+                            (click)="openImport()"
+                        ></button>
+                        <button
+                            pButton
+                            pRipple
+                            label="Delete"
+                            icon="pi pi-trash"
+                            class="p-button-danger"
+                            (click)="deleteSelectedProducts()"
+                            [disabled]="
+                                !selectedProducts || !selectedProducts.length
+                            "
+                        ></button>
+                    </div>
+                </ng-template>
+
+                <ng-template pTemplate="right">
+                    <p-fileUpload
+                        mode="basic"
+                        accept="image/*"
+                        label="Import"
+                        chooseLabel="Import"
+                        class="inline-block mr-2"
+                    ></p-fileUpload>
+                    <button
+                        pButton
+                        pRipple
+                        label="Export"
+                        icon="pi pi-upload"
+                        class="p-button-help"
+                        (click)="dt.exportCSV()"
+                    ></button>
+                </ng-template>
+            </p-toolbar>
+
+            <p-table
+                #dt
+                [value]="paos"
+                [columns]="cols"
+                responsiveLayout="scroll"
+                [rows]="10"
+                [globalFilterFields]="[
+                    'name',
+                    'country.name',
+                    'representative.name',
+                    'status'
+                ]"
+                [rows]="10"
+                [paginator]="true"
+                [rowsPerPageOptions]="[10, 20, 30]"
+                [showCurrentPageReport]="true"
+                currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+                [(selection)]="selectedProducts"
+                selectionMode="multiple"
+                [rowHover]="true"
+                dataKey="id"
+            >
+                <ng-template pTemplate="caption">
+                    <div
+                        class="flex flex-column md:flex-row md:justify-content-between md:align-items-center"
+                    >
+                        <h5 class="m-0">Gestion PAO</h5>
+                        <span class="block mt-2 md:mt-0 p-input-icon-left">
+                            <i class="pi pi-search"></i>
+                            <input
+                                pInputText
+                                type="text"
+                                (input)="onGlobalFilter(dt, $event)"
+                                placeholder="Search..."
+                                class="w-full sm:w-auto"
+                            />
+                        </span>
+                    </div>
+                </ng-template>
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th style="width: 3rem">
+                            <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
+                        </th>
+                        <th pSortableColumn="code">
+                            Code<p-sortIcon field="code"></p-sortIcon>
+                        </th>
+                        <th pSortableColumn="name">
+                            Année début <p-sortIcon field="name"></p-sortIcon>
+                        </th>
+
+                        <th pSortableColumn="price">
+                            Année fin<p-sortIcon field="price"></p-sortIcon>
+                        </th>
+                        <th pSortableColumn="category">
+                            Titre <p-sortIcon field="category"></p-sortIcon>
+                        </th>
+
+                        <th pSortableColumn="inventoryStatus">
+                            Status
+                            <p-sortIcon field="inventoryStatus"></p-sortIcon>
+                        </th>
+                        <th>Actions</th>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-pao>
+                    <tr>
+                        <td>
+                            <p-tableCheckbox [value]="pao"></p-tableCheckbox>
+                        </td>
+                        <td style="width: 14%; min-width: 10rem">
+                            <span class="p-column-title">Code</span>
+                            {{ pao.id }}
+                        </td>
+                        <td style="width: 14%; min-width: 10rem">
+                            <span class="p-column-title">Année début</span>
+                            {{ pao.anneeDebut }}
+                        </td>
+
+                        <td style="width: 14%; min-width: 8rem">
+                            <span class="p-column-title">Année fin</span>
+                            {{ pao.anneeFin }}
+                        </td>
+                        <td style="width: 14%; min-width: 10rem">
+                            <span class="p-column-title">Titre</span>
+                            {{ pao.titre }}
+                        </td>
+
+                        <td style="width: 14%; min-width: 10rem">
+                            <span class="p-column-title">Status</span>
+                            <span
+                                class="product-badge status-{{ pao.status }}"
+                                >{{ pao.statut }}</span
+                            >
+                        </td>
+                        <td>
+                            <div class="flex">
+                                <button
+                                    pButton
+                                    pRipple
+                                    icon="pi pi-pencil"
+                                    class="p-button-rounded p-button-success mr-2"
+                                    (click)="editPao(pao)"
+                                ></button>
+                                <button
+                                    pButton
+                                    pRipple
+                                    icon="pi pi-trash"
+                                    class="p-button-rounded p-button-warning"
+                                    (click)="deletePao(pao)"
+                                ></button>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+
+        <p-dialog
+            [(visible)]="paoDialog"
+            [style]="{ width: '450px' }"
+            header="Details Pao"
+            [modal]="true"
+            class="p-fluid"
+        >
+            <ng-template pTemplate="content">
+                <div class="field">
+                    <label for="anneeDebut">Année début</label>
+                    <small
+                        class="ng-dirty ng-invalid"
+                        *ngIf="submitted && !pao.anneeDebut"
+                        >Année début is required.</small
+                    >
+                    <input
+                        type="text"
+                        pInputText
+                        id="name"
+                        [(ngModel)]="pao.anneeDebut"
+                        required
+                        autofocus
+                        [ngClass]="{
+                            'ng-invalid ng-dirty': submitted && !pao.anneeDebut
+                        }"
+                    />
+                    <small
+                        class="ng-dirty ng-invalid"
+                        *ngIf="submitted && !pao.anneeDebut"
+                        >Année début is required.</small
+                    >
+                </div>
+                <div class="field">
+                    <label for="name">Année fin</label>
+                    <input
+                        type="text"
+                        pInputText
+                        id="name"
+                        [(ngModel)]="pao.anneeFin"
+                        required
+                        autofocus
+                        [ngClass]="{
+                            'ng-invalid ng-dirty': submitted && !pao.anneeFin
+                        }"
+                    />
+                    <small
+                        class="ng-dirty ng-invalid"
+                        *ngIf="submitted && !pao.anneeFin"
+                        >Name is required.</small
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="name">Titre</label>
+                    <input
+                        type="text"
+                        pInputText
+                        id="name"
+                        [(ngModel)]="pao.titre"
+                        required
+                        autofocus
+                        [ngClass]="{
+                            'ng-invalid ng-dirty': submitted && !pao.titre
+                        }"
+                    />
+                    <small
+                        class="ng-dirty ng-invalid"
+                        *ngIf="submitted && !pao.titre"
+                        >Name is required.</small
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="status">Status</label>
+                    <p-dropdown
+                        [(ngModel)]="product.inventoryStatus"
+                        inputId="inventoryStatus"
+                        optionValue="label"
+                        [options]="statuses"
+                        placeholder="Select"
+                        [appendTo]="'body'"
+                    >
+                        <ng-template pTemplate="selectedItem">
+                            <span
+                                *ngIf="product && product.inventoryStatus"
+                                [class]="
+                                    'product-badge status-' +
+                                    product.inventoryStatus
+                                        .toString()
+                                        .toLowerCase()
+                                "
+                                >{{ product.inventoryStatus }}</span
+                            >
+                        </ng-template>
+                        <ng-template let-option pTemplate="item">
+                            <span
+                                [class]="'product-badge status-' + option.value"
+                                >{{ option.label }}</span
+                            >
+                        </ng-template>
+                    </p-dropdown>
+                </div>
+            </ng-template>
+
+            <ng-template pTemplate="footer">
+                <button
+                    pButton
+                    pRipple
+                    label="Cancel"
+                    icon="pi pi-times"
+                    class="p-button-text"
+                    (click)="hideDialog()"
+                ></button>
+                <button
+                    pButton
+                    pRipple
+                    label="Save"
+                    icon="pi pi-check"
+                    class="p-button-text"
+                    (click)="savePao()"
+                ></button>
+            </ng-template>
+        </p-dialog>
+        <p-dialog
+            [(visible)]="importExcelDialog"
+            header="Importer un fichier Excel"
+            [modal]="true"
+            [style]="{ width: '30rem' }"
+            [closable]="true"
+            [contentStyle]="{ overflow: 'visible' }"
+        >
+            <ng-template pTemplate="content">
+                <form
+                    (ngSubmit)="importExcel()"
+                    #importForm="ngForm"
+                    class="p-fluid"
+                >
+                    <!-- Champ PAO -->
+                    <div class="field">
+                        <label for="pao" class="block mb-2"
+                            >Choisir le Plan Action Operationnel(PAO)</label
+                        >
+                        <p-dropdown
+                            inputId="pao"
+                            [options]="paos"
+                            [(ngModel)]="selectedPaoImport"
+                            name="pao"
+                            optionLabel="titre"
+                            placeholder="Sélectionner un PAO"
+                            [showClear]="true"
+                            class="w-full"
+                        ></p-dropdown>
+                    </div>
+
+                    <!-- Champ Fichier Excel -->
+                    <div class="field">
+                        <label for="excelFile" class="block mb-2"
+                            >Fichier Excel</label
+                        >
+                        <input
+                            type="file"
+                            id="excelFile"
+                            name="file"
+                            accept=".xlsx, .xls"
+                            class="w-full"
+                            [disabled]="!selectedPao || !selectedPaoImport"
+                            (change)="onExcelFileSelected($event)"
+                            required
+                        />
+                        <small *ngIf="!selectedPao" class="p-error"
+                            >Sélectionnez d'abord un PAO</small
+                        >
+                    </div>
+                </form>
+            </ng-template>
+
+            <ng-template pTemplate="footer">
+                <div class="flex justify-end gap-2">
+                    <button
+                        pButton
+                        type="button"
+                        label="Annuler"
+                        icon="pi pi-times"
+                        class="p-button-text"
+                        (click)="
+                            importExcelDialog = false; selectedPaoImport = ''
+                        "
+                    ></button>
+                    <button
+                        pButton
+                        type="submit"
+                        label="Importer"
+                        icon="pi pi-upload"
+                        class="p-button"
+                        [disabled]="!selectedFile || !selectedPao"
+                        (click)="importExcel()"
+                    ></button>
+                </div>
+            </ng-template>
+        </p-dialog>
+
+        <p-dialog
+            [(visible)]="deletePaoDialog"
+            header="Confirmation"
+            [modal]="true"
+            [style]="{ width: '450px' }"
+        >
+            <div class="flex align-items-center justify-content-center">
+                <i
+                    class="pi pi-exclamation-triangle mr-3"
+                    style="font-size: 2rem"
+                ></i>
+                <span *ngIf="pao"
+                    >Etes vous sur de vouloir supprimer? <b>{{ pao.titre }}</b
+                    >?</span
+                >
+            </div>
+            <ng-template pTemplate="footer">
+                <button
+                    pButton
+                    pRipple
+                    icon="pi pi-times"
+                    class="p-button-text"
+                    label="Non"
+                    (click)="deletePaoDialog = false"
+                ></button>
+                <button
+                    pButton
+                    pRipple
+                    icon="pi pi-check"
+                    class="p-button-text"
+                    label="Oui"
+                    (click)="confirmDelete()"
+                ></button>
+            </ng-template>
+        </p-dialog>
+
+        <p-dialog
+            [(visible)]="deleteProductsDialog"
+            header="Confirm"
+            [modal]="true"
+            [style]="{ width: '450px' }"
+        >
+            <div class="flex align-items-center justify-content-center">
+                <i
+                    class="pi pi-exclamation-triangle mr-3"
+                    style="font-size: 2rem"
+                ></i>
+                <span>Are you sure you want to delete selected products?</span>
+            </div>
+            <ng-template pTemplate="footer">
+                <button
+                    pButton
+                    pRipple
+                    icon="pi pi-times"
+                    class="p-button-text"
+                    label="No"
+                    (click)="deleteProductsDialog = false"
+                ></button>
+                <button
+                    pButton
+                    pRipple
+                    icon="pi pi-check"
+                    class="p-button-text"
+                    label="Yes"
+                    (click)="confirmDeleteSelected()"
+                ></button>
+            </ng-template>
+        </p-dialog>
+    </div>
+</div>

@@ -1,0 +1,50 @@
+<div
+    class="h-screen text-bluegray-200"
+    style="background: linear-gradient(180deg, #525d72 0%, #69768d 100%)"
+>
+    <div class="flex justify-content-center align-items-center h-full ">
+        <div
+            class="h-full text-center py-6 px-4 flex justify-content-between flex-column max-w-30rem"
+        >
+          
+            <div class="py-8">
+                <h2 class="text-bluegray-200">GESTION ACTIVITE</h2>
+                <h2 class="text-bluegray-200">Connexion</h2>
+                <h3 class="text-pink-200" *ngIf="error">{{error}}</h3>
+                <form [formGroup]="loginForm" (ngSubmit)="handleLogin()">
+
+           
+                <input
+                    type="text"
+                    autocomplete="off"
+                    pInputText
+                    placeholder="Nom d'utilisateur"
+                    class="w-11 mb-2 text-bluegray-600 surface-ground "
+                    formControlName="login"
+                />
+                <span *ngIf="submetted && loginForm.controls['login'].errors" >Champ obligatoire</span>
+                <input
+                    type="password"
+                    autocomplete="off"
+                    pInputText
+                    placeholder="Mot de passe"
+                    class="w-11 mb-4 text-bluegray-600 surface-ground "
+                    formControlName="password"
+                />
+                <span *ngIf="submetted && loginForm.controls['password'].errors"></span>
+                <button
+                    pButton
+                    pRipple
+                    label="Se connecter"
+                    type="submit"
+                    class="w-11 "
+                    [disabled]="loginForm.invalid"
+                ></button>
+                </form>
+            </div>
+
+           
+        </div>
+    </div>
+</div>
+<app-config [minimal]="true"></app-config>
