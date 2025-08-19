@@ -10,10 +10,9 @@ import { PaoService } from 'src/app/demo/service/pao.service';
 
 @Component({
     templateUrl: './pao.component.html',
-    providers: [MessageService, ConfirmationService]
+    providers: [MessageService, ConfirmationService],
 })
 export class PaoComponent implements OnInit {
-
     productDialog: boolean = false;
 
     deleteProductDialog: boolean = false;
@@ -29,15 +28,13 @@ export class PaoComponent implements OnInit {
     paos: Pao[] = [];
     pao: Pao = {};
     selectedPao: Pao[] = [];
-    selectedPaoImport!:string;
+    selectedPaoImport!: string;
     paoDialog: boolean = false;
     deletePaoDialog: boolean = false;
-    
 
-
-    importExcelDialog:boolean=false;
-    selectedExcelFile:boolean=false;
-     selectedFile: File | null = null;
+    importExcelDialog: boolean = false;
+    selectedExcelFile: boolean = false;
+    selectedFile: File | null = null;
 
     submitted: boolean = false;
 
@@ -47,18 +44,20 @@ export class PaoComponent implements OnInit {
 
     rowsPerPageOptions = [5, 10, 20];
 
-    constructor(private productService: ProductService, private messageService: MessageService,
-        private confirmationService: ConfirmationService, private layoutService: LayoutService,
-        private authService: AuthService, private paoService: PaoService) { }
-
-
+    constructor(
+        private productService: ProductService,
+        private messageService: MessageService,
+        private confirmationService: ConfirmationService,
+        private layoutService: LayoutService,
+        private authService: AuthService,
+        private paoService: PaoService
+    ) {}
 
     ngOnInit() {
-       
         // this.authService.login({ login: 'admin', password: 'admin' }).subscribe({
         //     next: (response) => {
         //         // console.log('Réponse de connexion', response.accessToken);
-        //         this.authService.setToken(response.accessToken);        
+        //         this.authService.setToken(response.accessToken);
         //         console.log('Connexion réussie', response);
         //         // Maintenant récupérer les produits
 
@@ -69,19 +68,17 @@ export class PaoComponent implements OnInit {
         // });
         this.loadPaos();
 
-
         this.cols = [
             { field: 'product', header: 'Product' },
             { field: 'price', header: 'Price' },
             { field: 'category', header: 'Category' },
             { field: 'rating', header: 'Reviews' },
-            { field: 'inventoryStatus', header: 'Status' }
+            { field: 'inventoryStatus', header: 'Status' },
         ];
 
         this.statuses = [
             { label: 'ACtif', value: 'instock' },
             { label: 'Desactive', value: 'lowstock' },
-
         ];
     }
     loadPaos() {
@@ -92,8 +89,11 @@ export class PaoComponent implements OnInit {
                 console.log('Paos récupérés', this.paos);
             },
             error: (error) => {
-                console.error('Erreur lors de la récupération des données', error);
-            }
+                console.error(
+                    'Erreur lors de la récupération des données',
+                    error
+                );
+            },
         });
     }
     openNewPao() {
@@ -115,44 +115,57 @@ export class PaoComponent implements OnInit {
     confirmDeletePao() {
         this.deletePaoDialog = false;
         console.log('suppression');
-        this.paos = this.paos.filter(val => val.id !== this.pao.id);
-        this.messageService.add({ severity: 'success', summary: 'Successful', detail: 'Pao Deleted', life: 3000 });
+        this.paos = this.paos.filter((val) => val.id !== this.pao.id);
+        this.messageService.add({
+            severity: 'success',
+            summary: 'Successful',
+            detail: 'Pao Deleted',
+            life: 3000,
+        });
         this.pao = {};
     }
 
     savePao() {
         this.submitted = true;
 
-        //  if (typeof this.pao.anneeDebut === 'string' && this.pao.anneeDebut.trim()) {
         if (this.pao.id) {
             console.log('Updating Pao', this.pao);
-            // this.paos[this.findPaoIndexById(this.pao.id)] = this.pao;
-            this.paoService.updatePao(Number(this.pao.id), this.pao).subscribe(
-                {
-                    next: (data) => {
-                        console.log('Pao updated successfully', data);
-                        this.loadPaos();
-                    },
-                    error: (error) => {
-                        console.error('Erreur lors de la mise à jour du Pao', error);
-                    }
-                }
-            );
+            this.paoService.updatePao(Number(this.pao.id), this.pao).subscribe({
+                next: (data) => {
+                    console.log('Pao updated successfully', data);
+                    this.loadPaos();
+                },
+                error: (error) => {
+                    console.error(
+                        'Erreur lors de la mise à jour du Pao',
+                        error
+                    );
+                },
+            });
 
-            this.messageService.add({ severity: 'success', summary: 'Successful', detail: 'Pao mis à jour', life: 3000 });
+            this.messageService.add({
+                severity: 'success',
+                summary: 'Successful',
+                detail: 'Pao mis à jour',
+                life: 3000,
+            });
         } else {
-            // this.pao.id = this.createId();
-            //this.paos.push(this.pao);
             console.log(this.pao);
             this.paoService.createPao(this.pao).subscribe({
                 next: (data) => {
                     console.log('Pao créé avec succès', data);
                     this.paos.push(data);
-                }, error: (error) => {
+                },
+                error: (error) => {
                     console.error('Erreur lors de la création du Pao', error);
-                }
+                },
             });
-            this.messageService.add({ severity: 'success', summary: 'Successful', detail: 'Pao créé avec succès', life: 3000 });
+            this.messageService.add({
+                severity: 'success',
+                summary: 'Successful',
+                detail: 'Pao créé avec succès',
+                life: 3000,
+            });
         }
         this.paos = [...this.paos];
         this.paoDialog = false;
@@ -160,29 +173,29 @@ export class PaoComponent implements OnInit {
     }
     // }
 
-    importExcel(){
-
-        if (!this.selectedFile){
-            console.log('aucun fichier n\'est choisi');
+    importExcel() {
+        if (!this.selectedFile) {
+            console.log("aucun fichier n'est choisi");
             return;
-        } 
-             const paoId=1;
-    this.paoService.importPao(this.selectedFile,paoId).subscribe({
-         next:(data)=>{console.log('importation reussie');
-             },
-           error:(error)=>{
- console.log('errurs lors de l\'importation du pao',error);
-           }
-       });
+        }
+        const paoId = 1;
+        this.paoService.importPao(this.selectedFile, paoId).subscribe({
+            next: (data) => {
+                console.log('importation reussie');
+            },
+            error: (error) => {
+                console.log("errurs lors de l'importation du pao", error);
+            },
+        });
         this.importExcelDialog = false;
     }
 
-   onExcelFileSelected(event: any): void {
-    const file: File = event.target.files[0];
-    if (file) {
-      this.selectedFile = file;
+    onExcelFileSelected(event: any): void {
+        const file: File = event.target.files[0];
+        if (file) {
+            this.selectedFile = file;
+        }
     }
-  }
 
     findPaoIndexById(id: string): number {
         let index = -1;
@@ -200,8 +213,8 @@ export class PaoComponent implements OnInit {
         this.submitted = false;
         this.paoDialog = true;
     }
-    openImport(){
-        this.importExcelDialog=true;
+    openImport() {
+        this.importExcelDialog = true;
     }
 
     deleteSelectedProducts() {
@@ -222,8 +235,15 @@ export class PaoComponent implements OnInit {
 
     confirmDeleteSelected() {
         this.deleteProductsDialog = false;
-        this.products = this.products.filter(val => !this.selectedProducts.includes(val));
-        this.messageService.add({ severity: 'success', summary: 'Succes', detail: 'Products Deleted', life: 3000 });
+        this.products = this.products.filter(
+            (val) => !this.selectedProducts.includes(val)
+        );
+        this.messageService.add({
+            severity: 'success',
+            summary: 'Succes',
+            detail: 'Products Deleted',
+            life: 3000,
+        });
         this.selectedProducts = [];
     }
 
@@ -231,19 +251,18 @@ export class PaoComponent implements OnInit {
         this.deletePaoDialog = false;
 
         this.paoService.deletePao(this.pao).subscribe({
-
-
             next: (data) => {
                 console.log('data');
                 this.loadPaos();
-
-            }, error: (error) => {
-
-            }
-        }
-
-        );
-        this.messageService.add({ severity: 'success', summary: 'Succes', detail: 'Pao supprimé', life: 3000 });
+            },
+            error: (error) => {},
+        });
+        this.messageService.add({
+            severity: 'success',
+            summary: 'Succes',
+            detail: 'Pao supprimé',
+            life: 3000,
+        });
         this.product = {};
     }
 
@@ -253,30 +272,7 @@ export class PaoComponent implements OnInit {
         this.submitted = false;
     }
 
-    saveProduct() {
-        this.submitted = true;
-
-        if (this.product.name?.trim()) {
-            if (this.product.id) {
-                // @ts-ignore
-                this.product.inventoryStatus = this.product.inventoryStatus.value ? this.product.inventoryStatus.value : this.product.inventoryStatus;
-                this.products[this.findIndexById(this.product.id)] = this.product;
-                this.messageService.add({ severity: 'success', summary: 'Successful', detail: 'Product Updated', life: 3000 });
-            } else {
-                this.product.id = this.createId();
-                this.product.code = this.createId();
-                this.product.image = 'product-placeholder.svg';
-                // @ts-ignore
-                this.product.inventoryStatus = this.product.inventoryStatus ? this.product.inventoryStatus.value : 'INSTOCK';
-                this.products.push(this.product);
-                this.messageService.add({ severity: 'success', summary: 'Successful', detail: 'Product Created', life: 3000 });
-            }
-
-            this.products = [...this.products];
-            this.productDialog = false;
-            this.product = {};
-        }
-    }
+   
 
     findIndexById(id: string): number {
         let index = -1;
@@ -292,7 +288,8 @@ export class PaoComponent implements OnInit {
 
     createId(): string {
         let id = '';
-        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+        const chars =
+            'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
         for (let i = 0; i < 5; i++) {
             id += chars.charAt(Math.floor(Math.random() * chars.length));
         }
@@ -300,6 +297,9 @@ export class PaoComponent implements OnInit {
     }
 
     onGlobalFilter(table: Table, event: Event) {
-        table.filterGlobal((event.target as HTMLInputElement).value, 'contains');
+        table.filterGlobal(
+            (event.target as HTMLInputElement).value,
+            'contains'
+        );
     }
 }
