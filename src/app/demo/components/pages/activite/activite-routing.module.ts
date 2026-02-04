@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { ActiviteComponent } from './activite.component';
+import {  ActiviteComponent } from './activite.component';
 
 @NgModule({
 	imports: [RouterModule.forChild([

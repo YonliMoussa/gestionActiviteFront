@@ -1,12 +1,14 @@
 /* You can add global styles to this file, and also import other style files */
 $gutter: 1rem; //for primeflex grid system
-
+$primary-color: #127033;
+$secondary-color: #00c4a7;
+$danger-color: #e63946;
 /* Layout */
+@import "../node_modules/primeflex/primeflex.scss";
 @import "assets/layout/styles/layout/layout.scss";
 
 /* PrimeNG */
 @import "../node_modules/primeng/resources/primeng.min.css";
-@import "../node_modules/primeflex/primeflex.scss";
 @import "../node_modules/primeicons/primeicons.css";
 
 /* Quill Text Editor for p-editor */
@@ -17,3 +19,14 @@ $gutter: 1rem; //for primeflex grid system
 @import "assets/demo/styles/flags/flags.css";
 @import "assets/demo/styles/badges.scss";
 @import "assets/demo/styles/code.scss";
+.p-dialog .p-dialog-header {
+  background-color: $primary-color;
+  color: #fff;
+  font-weight: bold;
+}
+.btn-valider{
+    background-color: #127033;
+}
+.btn-annuler{
+    background-color: rgb(181, 96, 31);
+}

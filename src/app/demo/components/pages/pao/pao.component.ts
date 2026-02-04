@@ -25,6 +25,7 @@ export class PaoComponent implements OnInit {
 
     selectedProducts: Product[] = [];
 
+    //section pour paos
     paos: Pao[] = [];
     pao: Pao = {};
     selectedPao: Pao[] = [];
@@ -45,27 +46,14 @@ export class PaoComponent implements OnInit {
     rowsPerPageOptions = [5, 10, 20];
 
     constructor(
-        private productService: ProductService,
         private messageService: MessageService,
         private confirmationService: ConfirmationService,
         private layoutService: LayoutService,
-        private authService: AuthService,
         private paoService: PaoService
     ) {}
 
     ngOnInit() {
-        // this.authService.login({ login: 'admin', password: 'admin' }).subscribe({
-        //     next: (response) => {
-        //         // console.log('Réponse de connexion', response.accessToken);
-        //         this.authService.setToken(response.accessToken);
-        //         console.log('Connexion réussie', response);
-        //         // Maintenant récupérer les produits
-
-        //     },
-        //     error: (error) => {
-        //         console.error('Erreur de connexion', error);
-        //     }
-        // });
+        
         this.loadPaos();
 
         this.cols = [
@@ -197,7 +185,7 @@ export class PaoComponent implements OnInit {
         }
     }
 
-    findPaoIndexById(id: string): number {
+    findPaoIndexById(id: number): number {
         let index = -1;
         for (let i = 0; i < this.paos.length; i++) {
             if (this.paos[i].id === id) {
@@ -223,7 +211,7 @@ export class PaoComponent implements OnInit {
 
     editProduct(product: Product) {
         this.product = { ...product };
-        this.pao = { ...product }; // Assuming pao is similar to product
+       // this.pao = { ...product }; // Assuming pao is similar to product
 
         this.productDialog = true;
     }

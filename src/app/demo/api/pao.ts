@@ -1,5 +1,5 @@
 export interface Pao {
-    id?: string;
+    id?: number;
     anneeDebut?: string;
     anneeFin?: string;
     titre?: string;

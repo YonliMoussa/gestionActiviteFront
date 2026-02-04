@@ -6,6 +6,7 @@ import { Table } from 'primeng/table';
 import { LayoutService } from 'src/app/layout/service/app.layout.service';
 
 @Component({
+    
     templateUrl: './action.component.html',
     providers: [MessageService, ConfirmationService]
 })

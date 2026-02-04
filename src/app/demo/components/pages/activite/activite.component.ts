@@ -4,6 +4,8 @@ import { ProductService } from 'src/app/demo/service/product.service';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { Table } from 'primeng/table';
 import { LayoutService } from 'src/app/layout/service/app.layout.service';
+import { ActiviteService } from 'src/app/demo/service/activite.service';
+
 
 @Component({
     templateUrl: './activite.component.html',
@@ -28,16 +30,21 @@ export class ActiviteComponent implements OnInit {
     cols: any[] = [];
 
     statuses: any[] = [];
-
+lignes:LineAlignSetting[]=[];
     rowsPerPageOptions = [5, 10, 20];
 
-    constructor(private productService: ProductService, private messageService: MessageService,
-         private confirmationService: ConfirmationService, private layoutService: LayoutService) { }
+    constructor(private productService: ProductService, private messageService: MessageService, 
+        private confirmationService: ConfirmationService, private layoutService: LayoutService,
+        private activiteService:ActiviteService
+   ) { }
 
 
     
     ngOnInit() {
         this.productService.getProducts().then(data => this.products = data);
+        this.activiteService.getActivites().subscribe(data => {
+            console.log('lignes activiytes ',data);
+        });
 
         this.cols = [
             { field: 'product', header: 'Product' },
@@ -59,7 +66,7 @@ export class ActiviteComponent implements OnInit {
         this.submitted = false;
         this.productDialog = true;
     }
-
+   
     deleteSelectedProducts() {
         this.deleteProductsDialog = true;
     }

@@ -1,5 +1,5 @@
 export interface PTA {
-  id?: string;
+  id?: number;
   annee?: Date;               // type Date car utilisé avec p-calendar
   titre?: string;
   pao_source_id?: string;     // lié au dropdown (souvent string via binding)
